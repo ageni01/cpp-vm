@@ -1,4 +1,7 @@
+// 递归下降语法分析：与 parser.h 中各规则一一对应；优先级越低的规则越先被「包住」（如 assignment 最弱）。
+
 #include "parser.h"
+#include "diagnostics.h"
 #include <sstream>
 
 Parser::Parser(std::string source) : lexer_(std::move(source)) {
@@ -22,7 +25,7 @@ bool Parser::match(TokenKind kind) {
 Token Parser::consume(TokenKind kind, std::string_view message) {
   if (check(kind)) return advance();
   std::ostringstream oss;
-  oss << message << " at line " << current_.line;
+  oss << message << " (" << format_token_location(current_) << ")";
   throw ParseError(oss.str());
 }
 
@@ -81,6 +84,7 @@ std::unique_ptr<Stmt> Parser::var_declaration() {
 std::unique_ptr<Stmt> Parser::statement() {
   if (match(TokenKind::Print)) return print_statement();
   if (match(TokenKind::If)) return if_statement();
+  if (match(TokenKind::For)) return for_statement();
   if (match(TokenKind::While)) return while_statement();
   if (match(TokenKind::Return)) return return_statement();
   if (match(TokenKind::LeftBrace)) {
@@ -114,6 +118,34 @@ std::unique_ptr<Stmt> Parser::if_statement() {
   return stmt;
 }
 
+std::unique_ptr<Stmt> Parser::for_statement() {
+  consume(TokenKind::LeftParen, "expect '(' after 'for'");
+  auto stmt = std::make_unique<ForStmt>();
+  if (match(TokenKind::Semicolon)) {
+    // no initializer
+  } else if (match(TokenKind::Let)) {
+    Token name = consume(TokenKind::Identifier, "expect variable name");
+    std::unique_ptr<Expr> init;
+    if (match(TokenKind::Equal)) init = expression();
+    consume(TokenKind::Semicolon, "expect ';' after for-loop variable initializer");
+    auto v = std::make_unique<VarStmt>();
+    v->name.assign(name.lexeme.begin(), name.lexeme.end());
+    v->initializer = std::move(init);
+    stmt->initializer = std::move(v);
+  } else {
+    auto ex = std::make_unique<ExprStmt>();
+    ex->expr = expression();
+    consume(TokenKind::Semicolon, "expect ';' after for-loop expression");
+    stmt->initializer = std::move(ex);
+  }
+  if (!check(TokenKind::Semicolon)) stmt->condition = expression();
+  consume(TokenKind::Semicolon, "expect ';' after for-loop condition");
+  if (!check(TokenKind::RightParen)) stmt->increment = expression();
+  consume(TokenKind::RightParen, "expect ')' after for clauses");
+  stmt->body = statement();
+  return stmt;
+}
+
 std::unique_ptr<Stmt> Parser::while_statement() {
   consume(TokenKind::LeftParen, "expect '(' after 'while'");
   auto stmt = std::make_unique<WhileStmt>();
@@ -142,6 +174,7 @@ std::unique_ptr<Stmt> Parser::block_statement() {
 
 std::unique_ptr<Expr> Parser::expression() { return assignment(); }
 
+/// 赋值右结合；左值只能是标识符或下标表达式。
 std::unique_ptr<Expr> Parser::assignment() {
   auto expr = logic_or();
   if (match(TokenKind::Equal)) {
@@ -153,7 +186,15 @@ std::unique_ptr<Expr> Parser::assignment() {
       assign->value = std::move(val);
       return assign;
     }
-    throw ParseError("invalid assignment target");
+    if (auto* ix = dynamic_cast<IndexExpr*>(expr.get())) {
+      auto ai = std::make_unique<AssignIndexExpr>();
+      ai->object = std::move(ix->object);
+      ai->index = std::move(ix->index);
+      expr.reset();
+      ai->value = assignment();
+      return ai;
+    }
+    throw ParseError(std::string("invalid assignment target (") + format_token_location(current_) + ")");
   }
   return expr;
 }
@@ -252,27 +293,38 @@ std::unique_ptr<Expr> Parser::unary() {
     u->operand = std::move(operand);
     return u;
   }
-  return call();
+  return postfix();
 }
 
-std::unique_ptr<Expr> Parser::call() {
+/// 后缀：(...) 调用、[...] 下标，可连续出现如 f()[0]。
+std::unique_ptr<Expr> Parser::postfix() {
   auto expr = primary();
-  while (match(TokenKind::LeftParen)) {
-    auto* name_expr = dynamic_cast<NameExpr*>(expr.get());
-    if (!name_expr) throw ParseError("can only call functions");
-    std::string callee = name_expr->name;
-    std::vector<std::unique_ptr<Expr>> args;
-    if (!check(TokenKind::RightParen)) {
-      do {
-        if (args.size() >= 255) throw ParseError("too many arguments");
-        args.push_back(expression());
-      } while (match(TokenKind::Comma));
+  for (;;) {
+    if (match(TokenKind::LeftParen)) {
+      auto* name_expr = dynamic_cast<NameExpr*>(expr.get());
+      if (!name_expr) throw ParseError("can only call named functions");
+      std::string callee = name_expr->name;
+      std::vector<std::unique_ptr<Expr>> args;
+      if (!check(TokenKind::RightParen)) {
+        do {
+          if (args.size() >= 255) throw ParseError("too many arguments");
+          args.push_back(expression());
+        } while (match(TokenKind::Comma));
+      }
+      consume(TokenKind::RightParen, "expect ')' after arguments");
+      auto call = std::make_unique<CallExpr>();
+      call->callee = std::move(callee);
+      call->arguments = std::move(args);
+      expr = std::move(call);
+    } else if (match(TokenKind::LeftBracket)) {
+      auto idx = std::make_unique<IndexExpr>();
+      idx->object = std::move(expr);
+      idx->index = expression();
+      consume(TokenKind::RightBracket, "expect ']' after index");
+      expr = std::move(idx);
+    } else {
+      break;
     }
-    consume(TokenKind::RightParen, "expect ')' after arguments");
-    auto call = std::make_unique<CallExpr>();
-    call->callee = std::move(callee);
-    call->arguments = std::move(args);
-    expr = std::move(call);
   }
   return expr;
 }
@@ -309,10 +361,20 @@ std::unique_ptr<Expr> Parser::primary() {
     consume(TokenKind::RightParen, "expect ')' after expression");
     return e;
   }
+  if (match(TokenKind::LeftBracket)) {
+    auto arr = std::make_unique<ArrayExpr>();
+    if (!check(TokenKind::RightBracket)) {
+      do {
+        arr->elements.push_back(expression());
+      } while (match(TokenKind::Comma));
+    }
+    consume(TokenKind::RightBracket, "expect ']' after array literal");
+    return arr;
+  }
   if (match(TokenKind::Identifier)) {
     auto e = std::make_unique<NameExpr>();
     e->name.assign(previous_.lexeme.begin(), previous_.lexeme.end());
     return e;
   }
-  throw ParseError("expect expression");
+  throw ParseError(std::string("expect expression (") + format_token_location(current_) + ")");
 }

@@ -1,3 +1,6 @@
+// =============================================================================
+// 程序入口：读 .mini 文件或 stdin → 解析 → 编译 → 虚拟机执行。
+// =============================================================================
 #include "compiler.h"
 #include "lexer.h"
 #include "parser.h"
@@ -7,6 +10,7 @@
 #include <sstream>
 #include <string>
 
+/// 读入整个源文件为字符串（UTF-8 按字节存储即可）。
 static std::string read_file(const std::string& path) {
   std::ifstream in(path, std::ios::binary);
   if (!in) throw std::runtime_error("cannot open file: " + path);
@@ -15,6 +19,7 @@ static std::string read_file(const std::string& path) {
   return oss.str();
 }
 
+/// 流水线：源码 → AST → 主函数字节码 → VM。
 static void run_source(std::string source) {
   Parser parser(std::move(source));
   auto ast = parser.parse();

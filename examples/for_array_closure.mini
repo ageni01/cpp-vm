@@ -1,0 +1,21 @@
+// for + array + closure
+let a = [1, 2, 3];
+print a[0];
+print a[2];
+
+a[1] = 42;
+print a[1];
+
+for (let i = 0; i < 3; i = i + 1) {
+  print i;
+}
+
+func make_adder(x) {
+  func add(y) {
+    return x + y;
+  }
+  return add;
+}
+
+let add10 = make_adder(10);
+print add10(5);

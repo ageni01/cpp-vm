@@ -1,7 +1,9 @@
+// Value 的展示与相等判定（含数组逐元素比较）。
+
 #include "value.h"
 #include "chunk.h"
+#include "closure_object.h"
 #include <sstream>
-
 std::string Value::to_string() const {
   switch (kind) {
     case Kind::Nil:
@@ -18,6 +20,21 @@ std::string Value::to_string() const {
     case Kind::Function: {
       const auto& fn = *std::get<std::shared_ptr<FunctionObject>>(data);
       return "<fn " + fn.name + ">";
+    }
+    case Kind::Closure: {
+      const auto& cl = *std::get<std::shared_ptr<ClosureObject>>(data);
+      return "<closure " + cl.proto->name + ">";
+    }
+    case Kind::Array: {
+      const auto& arr = *std::get<std::shared_ptr<ArrayObject>>(data);
+      std::ostringstream oss;
+      oss << '[';
+      for (std::size_t i = 0; i < arr.elements.size(); ++i) {
+        if (i) oss << ", ";
+        oss << arr.elements[i].to_string();
+      }
+      oss << ']';
+      return oss.str();
     }
   }
   return "?";
@@ -37,6 +54,18 @@ bool values_equal(const Value& a, const Value& b) {
     case Value::Kind::Function:
       return std::get<std::shared_ptr<FunctionObject>>(a.data) ==
              std::get<std::shared_ptr<FunctionObject>>(b.data);
+    case Value::Kind::Closure:
+      return std::get<std::shared_ptr<ClosureObject>>(a.data) ==
+             std::get<std::shared_ptr<ClosureObject>>(b.data);
+    case Value::Kind::Array: {
+      const auto& ax = *std::get<std::shared_ptr<ArrayObject>>(a.data);
+      const auto& bx = *std::get<std::shared_ptr<ArrayObject>>(b.data);
+      if (ax.elements.size() != bx.elements.size()) return false;
+      for (std::size_t i = 0; i < ax.elements.size(); ++i) {
+        if (!values_equal(ax.elements[i], bx.elements[i])) return false;
+      }
+      return true;
+    }
   }
   return false;
 }
