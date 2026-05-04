@@ -2,6 +2,8 @@
 
 一门用于学习「词法 → 语法树 → 字节码 → 栈式虚拟机」的小型脚本语言，使用 **C++17** 实现。
 
+**想独立吃透实现？** 请读 **[《项目实现导读》](docs/项目实现导读.md)**：整体流水线、入口与 CMake 区别、各阶段思路、关键代码位置与自学顺序。
+
 ## 基础环境
 
 | 项目 | 要求 |
@@ -121,7 +123,7 @@ for ( [ let 名 = 表达式 ] | 表达式 ; ; [ 表达式 ] ; [ 表达式 ] ) �
 
 ```bash
 git init
-git add CMakeLists.txt README.md .gitignore src examples
+git add CMakeLists.txt README.md .gitignore src examples docs
 git commit -m "feat: MiniLang 解释器与虚拟机（for、数组、闭包、错误行列号）"
 git branch -M main
 git remote add origin https://github.com/YOUR_USER/YOUR_REPO.git
