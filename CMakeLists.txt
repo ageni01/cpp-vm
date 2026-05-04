@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(mini_lang
   src/main.cpp
+  src/minilang.cpp
   src/lexer.cpp
   src/parser.cpp
   src/compiler.cpp

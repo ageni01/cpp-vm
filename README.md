@@ -2,6 +2,53 @@
 
 一门用于学习「词法 → 语法树 → 字节码 → 栈式虚拟机」的小型脚本语言，使用 **C++17** 实现。
 
+## 基础环境
+
+| 项目 | 要求 |
+|------|------|
+| 语言标准 | **C++17** |
+| 构建 | **CMake 3.15+** |
+| Windows | Visual Studio 2019+ 或「使用 C++ 的桌面开发」工作负载；已用 **MSVC `/utf-8`** 避免中文注释告警 |
+| Linux / macOS | GCC / Clang 支持 C++17；`cmake` + `make` 或 `ninja` |
+
+克隆仓库后在项目根执行构建即可，无需额外依赖库。
+
+## 主类 `MiniLang`（代码怎么用）
+
+对外入口在 **`src/minilang.h` / `src/minilang.cpp`**：把「读源码 → 解析 → 编译 → VM」收成三个接口，便于你在**自己的 C++ 程序**里嵌入脚本引擎。
+
+```cpp
+#include "minilang.h"
+#include <iostream>
+
+int main() {
+  try {
+    MiniLang lang;
+    // 方式一：执行字符串
+    lang.run_source("print 1 + 2;");
+
+    // 方式二：执行文件（路径为 UTF-8 或本地窄字节路径，依平台而定）
+    // lang.run_file("examples/demo.mini");
+
+    // 方式三：只读文件，自行处理再 run_source
+    // std::string src = MiniLang::read_file("script.mini");
+    // lang.run_source(src);
+  } catch (const std::exception& e) {
+    std::cerr << e.what() << '\n';
+    return 1;
+  }
+}
+```
+
+说明：
+
+- **`run_source`**：适合从内存、网络、配置里拿到的一段 MiniLang 源码。  
+- **`run_file`**：内部先 `read_file` 再 `run_source`。  
+- 异常：解析/编译/运行期错误会 **`throw std::exception`**（多为 `std::runtime_error`），由调用方 `try/catch`。  
+- 若要把 `MiniLang` 接到你自己的工程：把本仓库 `src` 下相关 `.cpp` 加进目标，并 `target_include_directories(..., "path/to/mydemo/src")`，与当前 `mini_lang` 可执行文件用法相同。
+
+命令行工具 **`mini_lang`** 的 `main.cpp` 已改为只调用 `MiniLang`，逻辑与上面一致。
+
 ## 功能概览
 
 | 模块 | 路径 | 说明 |
@@ -11,6 +58,7 @@
 | 编译器 | `src/compiler.*` | AST → 字节码；支持 **upvalue 闭包** |
 | 虚拟机 | `src/vm.*`、`src/closure_object.h` | 栈式 VM；`CallFrame` 绑定 `ClosureObject` |
 | 值模型 | `src/value.*` | `nil` / 数字 / 布尔 / 字符串 / 数组 / 函数原型 / **闭包** |
+| 主类入口 | `src/minilang.*` | **`MiniLang`**：文件 / 字符串执行，供嵌入或 `main` 调用 |
 
 ## 构建与运行
 
@@ -84,7 +132,7 @@ git push -u origin main
 
 ## 源码阅读顺序建议
 
-1. `main.cpp`：总流程。  
+1. `minilang.*` + `main.cpp`：对外主类与命令行入口。  
 2. `lexer.*` → `parser.*` + `ast.h`：词法、语法树。  
 3. `opcode.h`、`chunk.*`：字节码与函数块。  
 4. `compiler.cpp`：AST 如何变成指令（含跳转回填、闭包、for）。  
@@ -99,8 +147,11 @@ mydemo/
   CMakeLists.txt
   README.md
   .gitignore
-  src/           # 源码
-  examples/      # 示例 .mini 脚本
+  src/
+    minilang.h / minilang.cpp   # 主类 MiniLang（嵌入入口）
+    main.cpp                    # 命令行 mini_lang
+    lexer / parser / compiler / vm / ...
+  examples/                     # 示例 .mini 脚本
 ```
 
 ## 参考

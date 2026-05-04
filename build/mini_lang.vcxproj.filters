@@ -4,6 +4,9 @@
     <ClCompile Include="E:\Project\Cplusplus\解释器_虚拟机\mydemo\src\main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="E:\Project\Cplusplus\解释器_虚拟机\mydemo\src\minilang.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="E:\Project\Cplusplus\解释器_虚拟机\mydemo\src\lexer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

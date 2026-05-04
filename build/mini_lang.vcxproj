@@ -322,6 +322,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="E:\Project\Cplusplus\解释器_虚拟机\mydemo\src\main.cpp" />
+    <ClCompile Include="E:\Project\Cplusplus\解释器_虚拟机\mydemo\src\minilang.cpp" />
     <ClCompile Include="E:\Project\Cplusplus\解释器_虚拟机\mydemo\src\lexer.cpp" />
     <ClCompile Include="E:\Project\Cplusplus\解释器_虚拟机\mydemo\src\parser.cpp" />
     <ClCompile Include="E:\Project\Cplusplus\解释器_虚拟机\mydemo\src\compiler.cpp" />
