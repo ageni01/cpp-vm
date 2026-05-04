@@ -1,0 +1,10 @@
+^E:\PROJECT\CPLUSPLUS\解释器_虚拟机\MYDEMO\CMAKELISTS.TXT
+setlocal
+E:\Qt\Tools\CMake_64\bin\cmake.exe -SE:/Project/Cplusplus/解释器_虚拟机/mydemo -BE:/Project/Cplusplus/解释器_虚拟机/mydemo/build --check-stamp-file E:/Project/Cplusplus/解释器_虚拟机/mydemo/build/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

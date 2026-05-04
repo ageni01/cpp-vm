@@ -1,0 +1,23 @@
+// MiniLang 示例：词法/语法 -> 字节码 -> 栈式 VM
+let msg = "hello";
+print msg;
+
+func add(a, b) {
+  return a + b;
+}
+
+print add(40, 2);
+
+if (add(1, 1) == 2) {
+  print "branch ok";
+} else {
+  print "branch bad";
+}
+
+let n = 3;
+while (n > 0) {
+  print n;
+  n = n - 1;
+}
+
+print "done";
