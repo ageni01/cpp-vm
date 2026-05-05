@@ -42,6 +42,11 @@ struct UnaryExpr : Expr {
   std::unique_ptr<Expr> operand;
 };
 
+/// await expr：对 Task 开始调用；非 Task 则原样传递（便于混用同步值）。
+struct AwaitExpr : Expr {
+  std::unique_ptr<Expr> inner;
+};
+
 struct BinaryExpr : Expr {
   std::unique_ptr<Expr> left;
   TokenKind op{};
@@ -127,4 +132,5 @@ struct FuncStmt : Stmt {
   std::string name;
   std::vector<std::string> params;
   std::unique_ptr<BlockStmt> body;
+  bool is_async{false};
 };

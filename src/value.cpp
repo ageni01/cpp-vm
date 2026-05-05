@@ -3,7 +3,9 @@
 #include "value.h"
 #include "chunk.h"
 #include "closure_object.h"
+#include "task_object.h"
 #include <sstream>
+
 std::string Value::to_string() const {
   switch (kind) {
     case Kind::Nil:
@@ -36,6 +38,10 @@ std::string Value::to_string() const {
       oss << ']';
       return oss.str();
     }
+    case Kind::Task: {
+      const auto& t = *std::get<std::shared_ptr<TaskObject>>(data);
+      return "<task " + t.closure->proto->name + ">";
+    }
   }
   return "?";
 }
@@ -66,6 +72,8 @@ bool values_equal(const Value& a, const Value& b) {
       }
       return true;
     }
+    case Value::Kind::Task:
+      return std::get<std::shared_ptr<TaskObject>>(a.data) == std::get<std::shared_ptr<TaskObject>>(b.data);
   }
   return false;
 }

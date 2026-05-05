@@ -35,6 +35,7 @@ enum class Op : std::uint8_t {
   Jump,          // u16 有符号偏移：相对「本条指令操作数读完之后」的 ip
   JumpIfFalse,   // 条件为假则跳转；真/假都会弹出条件值
   Call,          // u8 实参个数
+  Await,         // 栈顶：Task 则开始执行，否则弹回再压入（恒等）
   Return,
   Closure,       // u16 常量池中的函数原型，运行时包装成闭包并捕获 upvalue
   CloseUpvalue,  // 将仍指向栈的 upvalue 关闭（与块结束/返回配合）

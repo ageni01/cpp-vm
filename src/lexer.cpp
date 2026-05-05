@@ -11,7 +11,8 @@ TokenKind keyword_type(std::string_view text) {
   static const std::unordered_map<std::string_view, TokenKind> kKeywords = {
       {"let", TokenKind::Let},     {"func", TokenKind::Func},   {"for", TokenKind::For},
       {"if", TokenKind::If},       {"else", TokenKind::Else},   {"while", TokenKind::While},
-      {"return", TokenKind::Return}, {"print", TokenKind::Print}, {"true", TokenKind::True},
+      {"return", TokenKind::Return}, {"print", TokenKind::Print}, {"async", TokenKind::Async},
+      {"await", TokenKind::Await},     {"true", TokenKind::True},
       {"false", TokenKind::False}, {"nil", TokenKind::Nil},
   };
   auto it = kKeywords.find(text);

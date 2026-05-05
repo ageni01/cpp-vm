@@ -13,11 +13,12 @@
 struct FunctionObject;
 struct ClosureObject;
 struct ArrayObject;
+struct TaskObject;
 
 struct Value {
-  enum class Kind { Nil, Number, Bool, String, Function, Closure, Array } kind{Kind::Nil};
+  enum class Kind { Nil, Number, Bool, String, Function, Closure, Array, Task } kind{Kind::Nil};
   std::variant<std::monostate, double, bool, std::string, std::shared_ptr<FunctionObject>, std::shared_ptr<ClosureObject>,
-               std::shared_ptr<ArrayObject>>
+               std::shared_ptr<ArrayObject>, std::shared_ptr<TaskObject>>
       data{};
 
   static Value make_nil() {
@@ -63,6 +64,12 @@ struct Value {
     v.data = std::move(a);
     return v;
   }
+  static Value make_task(std::shared_ptr<TaskObject> t) {
+    Value v;
+    v.kind = Kind::Task;
+    v.data = std::move(t);
+    return v;
+  }
 
   /// 用于 if/while/JumpIfFalse：nil 与 false 为假，其余为真。
   bool is_truthy() const {
@@ -79,6 +86,8 @@ struct Value {
       case Kind::Closure:
         return true;
       case Kind::Array:
+        return true;
+      case Kind::Task:
         return true;
     }
     return false;

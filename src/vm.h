@@ -45,4 +45,6 @@ class Vm {
   void close_upvalues_for_return(const CallFrame& frame);
   /// CloseUpvalue 指令：关闭指向当前栈顶的 upvalue 并弹栈。
   void close_upvalue_at_top();
+  /// 为闭包分配本帧局部区并入栈新调用帧（同步调用与 await Task 共用）。
+  void begin_closure_call(std::shared_ptr<ClosureObject> closure, std::vector<Value> argv);
 };

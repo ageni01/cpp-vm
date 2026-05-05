@@ -34,7 +34,7 @@ class Parser {
   bool is_at_end() const;
 
   std::unique_ptr<Stmt> declaration();  // func / let / statement
-  std::unique_ptr<Stmt> func_declaration();
+  std::unique_ptr<Stmt> func_declaration(bool is_async);
   std::unique_ptr<Stmt> var_declaration();
   std::unique_ptr<Stmt> statement();
   std::unique_ptr<Stmt> print_statement();

@@ -22,6 +22,7 @@ struct UpvalueDescriptor {
 struct FunctionObject {
   std::string name;
   int arity{0};         // 形参个数
+  bool is_async{false}; // async func：调用时产生 Task，需 await 执行
   int local_count{0};   // 本帧在栈上占用的局部槽总数（含参数）
   std::vector<std::uint8_t> code;
   std::vector<Value> constants;  // 数字/字符串/子函数原型等

@@ -44,12 +44,16 @@ std::vector<std::unique_ptr<Stmt>> Parser::parse() {
 }
 
 std::unique_ptr<Stmt> Parser::declaration() {
-  if (match(TokenKind::Func)) return func_declaration();
+  if (match(TokenKind::Async)) {
+    consume(TokenKind::Func, "expect 'func' after 'async'");
+    return func_declaration(true);
+  }
+  if (match(TokenKind::Func)) return func_declaration(false);
   if (match(TokenKind::Let)) return var_declaration();
   return statement();
 }
 
-std::unique_ptr<Stmt> Parser::func_declaration() {
+std::unique_ptr<Stmt> Parser::func_declaration(bool is_async) {
   Token name = consume(TokenKind::Identifier, "expect function name");
   consume(TokenKind::LeftParen, "expect '(' after function name");
   std::vector<std::string> params;
@@ -67,6 +71,7 @@ std::unique_ptr<Stmt> Parser::func_declaration() {
   stmt->name.assign(name.lexeme.begin(), name.lexeme.end());
   stmt->params = std::move(params);
   stmt->body = std::move(body);
+  stmt->is_async = is_async;
   return stmt;
 }
 
@@ -285,6 +290,12 @@ std::unique_ptr<Expr> Parser::factor() {
 }
 
 std::unique_ptr<Expr> Parser::unary() {
+  if (match(TokenKind::Await)) {
+    auto inner = unary();
+    auto a = std::make_unique<AwaitExpr>();
+    a->inner = std::move(inner);
+    return a;
+  }
   if (match(TokenKind::Bang) || match(TokenKind::Minus)) {
     auto op = previous_.kind;
     auto operand = unary();

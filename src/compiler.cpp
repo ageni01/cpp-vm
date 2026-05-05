@@ -242,6 +242,11 @@ void Compiler::compile_expr(const Expr* expr) {
     compile_expr(g->inner.get());
     return;
   }
+  if (auto* aw = dynamic_cast<const AwaitExpr*>(expr)) {
+    compile_expr(aw->inner.get());
+    fn_->write_op(Op::Await);
+    return;
+  }
   if (auto* u = dynamic_cast<const UnaryExpr*>(expr)) {
     compile_expr(u->operand.get());
     if (u->op == TokenKind::Minus) {
@@ -421,6 +426,7 @@ void Compiler::compile_function(const FuncStmt* func) {
   auto child = std::make_shared<FunctionObject>();
   child->name = func->name;
   child->arity = static_cast<int>(func->params.size());
+  child->is_async = func->is_async;
 
   if (!is_global_context()) {
     declare_local(func->name);
