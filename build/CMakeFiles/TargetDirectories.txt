@@ -1,3 +1,3 @@
-E:/Project/Cplusplus/解释器_虚拟机/mydemo/build/CMakeFiles/mini_lang.dir
-E:/Project/Cplusplus/解释器_虚拟机/mydemo/build/CMakeFiles/ALL_BUILD.dir
-E:/Project/Cplusplus/解释器_虚拟机/mydemo/build/CMakeFiles/ZERO_CHECK.dir
+/Volumes/ageno/Project/Cplusplus/cpp-vm/build/CMakeFiles/mini_lang.dir
+/Volumes/ageno/Project/Cplusplus/cpp-vm/build/CMakeFiles/edit_cache.dir
+/Volumes/ageno/Project/Cplusplus/cpp-vm/build/CMakeFiles/rebuild_cache.dir
