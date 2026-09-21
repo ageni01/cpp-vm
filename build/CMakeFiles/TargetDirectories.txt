@@ -1,3 +1,0 @@
-/Volumes/ageno/Project/Cplusplus/cpp-vm/build/CMakeFiles/mini_lang.dir
-/Volumes/ageno/Project/Cplusplus/cpp-vm/build/CMakeFiles/edit_cache.dir
-/Volumes/ageno/Project/Cplusplus/cpp-vm/build/CMakeFiles/rebuild_cache.dir
